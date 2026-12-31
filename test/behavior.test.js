@@ -2,9 +2,11 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const path = require('node:path');
+const project = file => path.join(__dirname, '..', file);
 
 test('the menu button opens and closes every navigation item repeatedly', () => {
-  const html = fs.readFileSync('src/index.html', 'utf8');
+  const html = fs.readFileSync(project('src/index.html'), 'utf8');
   const elements = Array.from(html.matchAll(/class="([^"]+)"/g), match => {
     const classes = new Set(match[1].split(/\s+/));
     const listeners = new Map();
@@ -33,7 +35,7 @@ test('the menu button opens and closes every navigation item repeatedly', () => 
     return elements.filter(el => el.classes.has(selector.slice(1)));
   };
   const one = selector => all(selector)[0];
-  vm.runInNewContext(fs.readFileSync('src/js/index.js', 'utf8'), {
+  vm.runInNewContext(fs.readFileSync(project('src/js/index.js'), 'utf8'), {
     document: { querySelector: one, querySelectorAll: all }
   });
   const button = one('.menu-btn');
